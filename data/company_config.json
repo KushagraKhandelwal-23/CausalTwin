@@ -1,0 +1,53 @@
+{
+  "company_name": "Acme Operations Corp",
+  "cost_per_jam": 450.0,
+  "unit_margin": 0.35,
+  "shift_hours": 8.0,
+  "alert_warn_pct": 20,
+  "alert_crit_pct": 40,
+  "active_asset_id": "line-01",
+  "assets": [
+    {
+      "id": "line-01",
+      "name": "Line 01 \u00b7 Bakery Packaging",
+      "unit": "loaves",
+      "upstream_label": "Infeed Belt",
+      "bottleneck_label": "Bagger Station",
+      "symptom_label": "Motor Current (A)",
+      "queue": 18.0,
+      "speed": 72.0,
+      "capacity": 64.0,
+      "reduction": 3,
+      "target": 0.25,
+      "floor": 62.0
+    },
+    {
+      "id": "line-02",
+      "name": "Line 02 \u00b7 Beverage Bottling",
+      "unit": "bottles",
+      "upstream_label": "Filler Conveyor",
+      "bottleneck_label": "Capper Station",
+      "symptom_label": "Drive Current (A)",
+      "queue": 21.0,
+      "speed": 76.0,
+      "capacity": 66.0,
+      "reduction": 6,
+      "target": 0.2,
+      "floor": 63.0
+    },
+    {
+      "id": "line-03",
+      "name": "Line 03 \u00b7 Parcel Sortation",
+      "unit": "parcels",
+      "upstream_label": "Induction Belt",
+      "bottleneck_label": "Outbound Chute",
+      "symptom_label": "Diverter Load (A)",
+      "queue": 16.0,
+      "speed": 70.0,
+      "capacity": 62.0,
+      "reduction": 4,
+      "target": 0.25,
+      "floor": 60.0
+    }
+  ]
+}

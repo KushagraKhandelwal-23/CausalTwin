@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CausalTwin Studio — Packaging Line 01 Digital Twin</title>
+  <script>
+    (() => {
+      const saved = localStorage.getItem("causaltwin-theme-v2");
+      if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/dashboard.js"></script>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <!-- Studio Navbar -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand" title="Back to CausalTwin Home">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="node n1"></span>
+          <span class="node n2"></span>
+          <span class="node n3"></span>
+        </div>
+        <div>
+          <strong>CausalTwin</strong>
+          <span class="subtitle">Operations Studio · Line 01</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Studio navigation">
+        <a href="#twin-section" class="nav-link active">Live Twin</a>
+        <a href="#simulator-section" class="nav-link">What-If Lab</a>
+        <a href="#causal-section" class="nav-link">Cause &amp; Effect</a>
+        <a href="#replay-section" class="nav-link">Shift Replay</a>
+        <a href="#company-section" class="nav-link">Company Ops</a>
+      </nav>
+
+      <div class="nav-cta">
+        <span class="pill live-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>MAE <strong id="hero-mae">0.7 pp</strong> · r = <strong id="hero-corr">0.75</strong></span>
+        </span>
+        <button type="button" class="report-tag-btn" id="nav-report-tag" title="Generate Full Causal & Operations Report">
+          <span class="report-tag-dot" aria-hidden="true"></span>
+          <span>Whole Report</span>
+        </button>
+        <button type="button" class="theme-toggle" id="theme-toggle" title="Switch Light / Dark Theme" aria-label="Toggle theme">☀</button>
+        <span class="user-pill" id="user-badge">Operator</span>
+        <button type="button" class="ghost-btn" id="logout-btn">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="studio-main">
+    <p id="error" role="alert" hidden></p>
+
+    <!-- Studio Top Command Bar -->
+    <div class="studio-topbar">
+      <div class="studio-title-group">
+        <h1 id="studio-line-title">Line 01 · Bakery Packaging</h1>
+        <select id="asset-select" class="asset-select" aria-label="Select company production line">
+          <option value="line-01">Line 01 · Bakery Packaging</option>
+        </select>
+        <button type="button" class="ghost-btn" id="open-asset-btn">+ New Line</button>
+        <span class="pill" id="hero-rec-pill">Reduce 3%</span>
+        <span class="pill" id="dataset-badge">Bundled Telemetry</span>
+      </div>
+      <div class="studio-actions">
+        <button type="button" class="secondary-btn" id="open-csv-btn">Upload Company CSV</button>
+        <button type="button" class="primary-btn" id="pitch-tour-btn">▶ 4-Step Judge Tour</button>
+        <a href="/pitch" class="secondary-btn" style="text-decoration:none">Pitch Deck</a>
+        <a href="/api/pitch/pptx" class="secondary-btn" id="download-pptx-top" style="text-decoration:none" download="CausalTwin_Pitch_Deck.pptx">Download PPT (.pptx)</a>
+        <button type="button" class="report-tag-btn report-tag-lg" id="generate-report-btn">Generate Whole Report</button>
+        <button type="button" class="ghost-btn" id="export-brief-btn">Quick Brief</button>
+      </div>
+    </div>
+
+    <!-- Interactive 4-Step Guided Judge Tour Banner -->
+    <section class="pitch-banner" id="pitch-banner" hidden aria-live="polite">
+      <div>
+        <span class="pitch-step-pill" id="pitch-step-badge">Step 1 of 4</span>
+        <h3 id="pitch-step-title">The Slowdown Crisis</h3>
+        <p id="pitch-step-body">Loading tour step…</p>
+      </div>
+      <div class="pitch-controls">
+        <button type="button" class="ghost-btn" id="pitch-prev">← Prev</button>
+        <button type="button" class="primary-btn" id="pitch-next">Next Step →</button>
+        <button type="button" class="ghost-btn" id="pitch-exit">Exit Tour</button>
+      </div>
+    </section>
+
+    <!-- LIVE DIGITAL TWIN SECTION -->
+    <section class="studio-section section-anchor" id="twin-section">
+      <div class="section-intro-row reveal">
+        <div>
+          <span class="eyebrow">Real-Time Counterfactual Twin</span>
+          <h2>Live Packaging Line Twin</h2>
+          <p>Switch scenarios or toggle intervention modes to watch loaves travel down the belt, queue at the bagger, and respond to gentle speed cuts.</p>
+        </div>
+        <div class="preset-group" role="group" aria-label="Quick demo scenarios">
+          <button type="button" class="chip-btn" data-preset="crisis">Slowdown Crisis</button>
+          <button type="button" class="chip-btn active" data-preset="optimal">Apply Optimal Fix</button>
+          <button type="button" class="chip-btn" data-preset="bias">False Alarm (+2 A)</button>
+          <button type="button" class="chip-btn" data-preset="healthy">Smooth Shift</button>
+        </div>
+      </div>
+
+      <div class="card twin-hero reveal" id="twin-card">
+        <div class="section-head">
+          <div>
+            <h3>Floor Simulation Stage</h3>
+            <p class="muted compact">Infeed Belt → Queue Buffer → Bagger Jaws &amp; Motor Oscilloscope</p>
+          </div>
+          <div class="twin-mode-switch" role="group" aria-label="Digital twin view mode">
+            <button type="button" class="mode-btn" data-twin-mode="baseline">Do Nothing (0% cut)</button>
+            <button type="button" class="mode-btn active" data-twin-mode="intervention">With Speed Tweak</button>
+            <button type="button" class="mode-btn" data-twin-mode="bias">Sensor Bias (+2 A)</button>
+          </div>
+        </div>
+
+        <div class="twin-stage-wrap">
+          <canvas id="twinCanvas" width="1140" height="250" role="img" aria-label="Animated bread packaging line digital twin"></canvas>
+        </div>
+
+        <div class="diagnosis-strip" id="diagnosis-strip">
+          <div class="diag-badge-col">
+            <span class="status-badge" id="diag-status">CHECKING LINE</span>
+            <span class="netflow-pill" id="diag-netflow">Net inflow: —</span>
+          </div>
+          <div class="diag-text-col">
+            <p class="diag-why" id="diag-why">Reading current line conditions…</p>
+            <p class="diag-counterfactual" id="diag-counterfactual"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="metrics reveal">
+        <article class="kpi-card kpi-coral">
+          <div class="kpi-top">
+            <span>Risk If Unchanged</span>
+            <span class="kpi-tag">Baseline</span>
+          </div>
+          <strong id="baseline">—</strong>
+          <div class="kpi-bar"><div class="kpi-bar-fill coral-fill" id="baseline-bar"></div></div>
+          <small>Minute 5 without action</small>
+        </article>
+
+        <article class="kpi-card kpi-cyan">
+          <div class="kpi-top">
+            <span>Risk With Your Tweak</span>
+            <span class="kpi-tag" id="risk-delta-badge">—</span>
+          </div>
+          <strong id="after">—</strong>
+          <div class="kpi-bar"><div class="kpi-bar-fill cyan-fill" id="after-bar"></div></div>
+          <small>After selected slowdown</small>
+        </article>
+
+        <article class="kpi-card kpi-blue">
+          <div class="kpi-top">
+            <span>Expected Output</span>
+            <span class="kpi-tag" id="floor-badge">Floor 62.0</span>
+          </div>
+          <strong id="throughput">—</strong>
+          <div class="kpi-bar"><div class="kpi-bar-fill blue-fill" id="throughput-bar"></div></div>
+          <small>Loaves per minute</small>
+        </article>
+
+        <article class="kpi-card kpi-gold">
+          <div class="kpi-top">
+            <span>Gentlest Viable Fix</span>
+            <button type="button" class="mini-apply-btn" id="apply-rec" disabled>Apply</button>
+          </div>
+          <strong id="rec-kpi">—</strong>
+          <div class="kpi-bar"><div class="kpi-bar-fill gold-fill" id="rec-bar"></div></div>
+          <small id="rec-kpi-sub">Smallest cut meeting goals</small>
+        </article>
+      </div>
+    </section>
+
+    <!-- WHAT-IF SIMULATOR SECTION -->
+    <section class="studio-section section-anchor" id="simulator-section">
+      <div class="section-intro">
+        <span class="eyebrow">Paired Counterfactual Lab</span>
+        <h2>Test Adjustments Before Touching the Line</h2>
+        <p>Drag any dial or click a bar in the 0–20% slowdown sweep to inspect minute-5 jam risk, throughput floor, and 90% bootstrap uncertainty.</p>
+      </div>
+
+      <div class="columns reveal">
+        <section class="card" id="forecast-card">
+          <div class="section-head">
+            <h3>Next 5 Minutes: Jam Risk</h3>
+            <div class="legend">
+              <span class="coral">● Do nothing</span>
+              <span class="cyan">● Your tweak</span>
+              <span class="amber">--- Comfort limit</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="forecast" width="720" height="250" role="img" aria-label="Forecast jam risk across five minutes"></canvas>
+            <div id="forecast-tooltip" class="chart-tooltip" hidden></div>
+          </div>
+          <p id="interval" class="muted"></p>
+
+          <div class="sweep-block">
+            <div class="section-head">
+              <h3>Compare Every Slowdown (0–20%) <span class="muted">(click any bar)</span></h3>
+              <span class="muted small-note" id="sweep-hover-info">Teal bars meet both risk &amp; output goals</span>
+            </div>
+            <canvas id="sweep" width="720" height="150" role="img" aria-label="Candidate speed reductions from 0 to 20 percent"></canvas>
+          </div>
+
+          <div class="recommendation" aria-live="polite">
+            <div class="rec-header">
+              <h3>Recommended Line Adjustment</h3>
+              <span class="rec-pill" id="rec-badge">Checking…</span>
+            </div>
+            <p id="recommendation">Calculating…</p>
+            <small id="comparison"></small>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button type="button" class="primary-btn" id="approve-action-btn">Approve &amp; Sign Off Action</button>
+              <span class="muted small-note" id="roi-inline-summary">Estimated shift savings: —</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="controls-card">
+          <div class="section-head">
+            <h3>Line Settings &amp; Goals</h3>
+            <button type="button" class="ghost-btn" id="reset-controls">Reset Defaults</button>
+          </div>
+          <form id="controls">
+            <div class="slider-fields">
+              <div class="control-row">
+                <div class="control-label">
+                  <label for="in-queue">Loaves currently queued</label>
+                  <input id="in-queue" name="queue" type="number" min="0" max="100" step="0.1" value="18" required>
+                </div>
+                <input type="range" class="range-sync" data-for="queue" min="0" max="60" step="0.5" value="18" aria-label="Queue slider">
+              </div>
+
+              <div class="control-row">
+                <div class="control-label">
+                  <label for="in-speed">Infeed belt speed (loaves/min)</label>
+                  <input id="in-speed" name="speed" type="number" min="50" max="90" step="0.1" value="72" required>
+                </div>
+                <input type="range" class="range-sync" data-for="speed" min="50" max="90" step="0.5" value="72" aria-label="Infeed speed slider">
+              </div>
+
+              <div class="control-row">
+                <div class="control-label">
+                  <label for="in-capacity">Bagger pace (loaves/min)</label>
+                  <input id="in-capacity" name="capacity" type="number" min="45" max="85" step="0.1" value="64" required>
+                </div>
+                <input type="range" class="range-sync" data-for="capacity" min="45" max="85" step="0.5" value="64" aria-label="Bagger capacity slider">
+              </div>
+
+              <div class="control-row highlight-control">
+                <div class="control-label">
+                  <label for="in-reduction">Slow down belt by (%)</label>
+                  <input id="in-reduction" name="reduction" type="number" min="0" max="20" step="1" value="10" required>
+                </div>
+                <input type="range" class="range-sync" data-for="reduction" min="0" max="20" step="1" value="10" aria-label="Speed reduction slider">
+              </div>
+
+              <div class="control-row">
+                <div class="control-label">
+                  <label for="in-target">Max jam risk comfort limit (%)</label>
+                  <input id="in-target" name="target" type="number" min="1" max="99" step="1" value="25" required>
+                </div>
+                <input type="range" class="range-sync" data-for="target" min="5" max="80" step="1" value="25" aria-label="Risk target slider">
+              </div>
+
+              <div class="control-row">
+                <div class="control-label">
+                  <label for="in-floor">Minimum output goal (loaves/min)</label>
+                  <input id="in-floor" name="floor" type="number" min="0" max="85" step="0.1" value="62" required>
+                </div>
+                <input type="range" class="range-sync" data-for="floor" min="40" max="80" step="0.5" value="62" aria-label="Throughput floor slider">
+              </div>
+            </div>
+
+            <div class="button-row">
+              <button type="submit" class="primary-btn">Update Forecast</button>
+              <button type="button" id="sensor-test" class="secondary-btn" disabled>Test +2 A False Alarm</button>
+            </div>
+          </form>
+
+          <div class="sensor-box" id="sensor-box" aria-live="polite">
+            <div class="sensor-box-title">False Alarm Check: Symptom vs. Cause</div>
+            <p class="muted" id="sensor-result">Click <strong>Test +2 A False Alarm</strong> to prove why altering the motor sensor gauge alone produces zero risk reduction.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Multi-Lever Counterfactual Comparison Matrix -->
+      <div class="card comparator-card reveal">
+        <div class="section-head">
+          <div>
+            <h3>Multi-Lever Counterfactual Comparison Matrix</h3>
+            <p class="muted compact">Compare upstream belt control, downstream bagger pace, buffer purges, and downstream sensor bias side by side.</p>
+          </div>
+          <span class="pill" id="compare-baseline-pill">Baseline: —</span>
+        </div>
+        <div class="compare-table-wrap">
+          <table class="compare-table" aria-label="Multi-lever intervention comparison">
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>Area</th>
+                <th>Nature</th>
+                <th>Min-5 Risk</th>
+                <th>Risk Change</th>
+                <th>Output</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody id="compare-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAUSAL GRAPH & EVIDENCE SECTION -->
+    <section class="studio-section section-anchor" id="causal-section">
+      <div class="section-intro">
+        <span class="eyebrow">Structural Causal Discovery</span>
+        <h2>Cause &amp; Effect Graph + Live Shift Learning</h2>
+        <p>Watch structural edge weights sharpen as training shifts grow (30 → 60 → 90), or inject new episodes to watch the twin adapt in real time.</p>
+      </div>
+
+      <div class="columns reveal">
+        <section class="card" id="graph-card">
+          <div class="section-head">
+            <div>
+              <h3>Cause &amp; Effect Map</h3>
+              <p class="muted compact" id="graph-hint">Flowing particles trace causal direction and strength. Hover any node to inspect live values and jam correlation.</p>
+            </div>
+            <div class="graph-controls">
+              <label class="inline-label">Shifts learned
+                <select id="batch">
+                  <option value="30">30</option>
+                  <option value="60">60</option>
+                  <option value="90" selected>90</option>
+                </select>
+              </label>
+              <button type="button" id="learn" class="secondary-btn">Watch Learning (30 → 90)</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="graph" width="720" height="275" role="img" aria-label="Animated causal graph. Edge details follow below."></canvas>
+            <div id="graph-tooltip" class="chart-tooltip" hidden></div>
+          </div>
+
+          <div class="validation-strip">
+            <div>
+              <h3>Accuracy on 30 Unseen Holdout Runs</h3>
+              <p id="validation" class="muted"></p>
+            </div>
+            <div class="val-badges" id="val-badges"></div>
+          </div>
+
+          <div class="ingest-bar">
+            <div>
+              <strong>Continuous Shift Stream</strong>
+              <span class="muted small-note" id="ingest-status">Corpus: 90 training runs</span>
+            </div>
+            <div class="ingest-actions">
+              <button type="button" class="secondary-btn" id="ingest-fault">+ Fault Shift</button>
+              <button type="button" class="secondary-btn" id="ingest-balanced">+ Smooth Shift</button>
+              <button type="button" class="secondary-btn" id="ingest-custom">+ Inject Current State</button>
+              <button type="button" class="ghost-btn" id="ingest-reset">Reset (90)</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3>Why Some Alarms Mislead Teams</h3>
+          <p class="muted compact">A downstream gauge that rises before trouble isn't the lever that prevents it.</p>
+
+          <div id="lever-cards" class="lever-list"></div>
+
+          <h3>Measured Link Strengths (90% Bootstrap CI)</h3>
+          <ul id="edges" class="edge-list"></ul>
+          <p id="correlation" class="muted small-note"></p>
+        </section>
+      </div>
+    </section>
+
+    <!-- INCIDENT REPLAY SECTION -->
+    <section class="studio-section section-anchor" id="replay-section">
+      <div class="section-intro">
+        <span class="eyebrow">Unseen Holdout Shifts (Runs #90–#119)</span>
+        <h2>Shift Replay &amp; Counterfactual Attribution</h2>
+        <p>Scrub through unseen plant incidents minute by minute, quantify root drivers, and load any snapshot straight into the What-If Lab.</p>
+      </div>
+
+      <section class="card replay-card reveal" id="replay-card">
+        <div class="section-head">
+          <div>
+            <h3>Shift Timeline</h3>
+            <p id="live" class="muted">Pick a shift and press Replay Shift to watch queue buildup and operator alerts.</p>
+          </div>
+          <div class="replay-actions">
+            <label class="inline-label">Shift
+              <select id="run-select">
+                <option value="90">Run #90</option>
+              </select>
+            </label>
+            <button id="replay" type="button" class="primary-btn">Replay Shift</button>
+            <button id="replay-pause" type="button" class="ghost-btn" disabled>Pause</button>
+            <button id="use-state" type="button" class="secondary-btn" disabled>Load Moment into Sandbox</button>
+          </div>
+        </div>
+
+        <div class="replay-scrubber">
+          <span class="muted">Minute <strong id="replay-minute">0</strong> / 23</span>
+          <input type="range" id="replay-scrub" min="0" max="23" value="0" disabled aria-label="Replay minute scrubber">
+          <label class="sync-toggle"><input type="checkbox" id="sync-twin" checked> Mirror onto Live Line view</label>
+        </div>
+
+        <div class="replay-grid">
+          <div>
+            <canvas id="history" width="760" height="230" role="img" aria-label="Queue and capacity during simulated incident replay"></canvas>
+          </div>
+          <div class="event-feed">
+            <h3>Shift Notes &amp; Alerts</h3>
+            <ul id="events" aria-label="Most recent incident events"></ul>
+          </div>
+        </div>
+
+        <div class="attribution-card" id="attribution-card">
+          <div class="section-head">
+            <h3>Root-Cause Attribution &amp; Counterfactual Prevention</h3>
+            <span class="pill" id="attr-badge">Run #92</span>
+          </div>
+          <p id="attr-summary" class="muted">Pick a shift to see its root-cause breakdown.</p>
+          <div class="attr-bars">
+            <div class="attr-bar-item">
+              <div class="attr-bar-head"><span>Belt Faster Than Bagger</span><strong id="attr-inflow-pct">—</strong></div>
+              <div class="lever-track"><div class="lever-fill coral-fill" id="attr-inflow-bar" style="width:0%"></div></div>
+            </div>
+            <div class="attr-bar-item">
+              <div class="attr-bar-head"><span>Existing Queue Carryover</span><strong id="attr-carry-pct">—</strong></div>
+              <div class="lever-track"><div class="lever-fill blue-fill" id="attr-carry-bar" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- COMPANY OPERATIONS, ROI & AUDIT LOG SECTION -->
+    <section class="studio-section section-anchor" id="company-section">
+      <div class="section-intro">
+        <span class="eyebrow">Enterprise Readiness · ROI &amp; Governance</span>
+        <h2>Company Operations Hub, Financial ROI &amp; Audit Log</h2>
+        <p>Configure your plant's unit economics, alert thresholds, and custom production lines, and track every operator-approved intervention.</p>
+      </div>
+
+      <div class="columns reveal">
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h3>Shift Financial ROI &amp; Alert Policy</h3>
+              <p class="muted compact">Live shift value calculated from baseline vs. intervened jam risk and throughput.</p>
+            </div>
+            <span class="pill" id="policy-alert-pill">Policy: Normal</span>
+          </div>
+
+          <div class="report-kpi-grid" style="margin:12px 0 16px">
+            <div class="report-kpi"><span>Jam Cost Avoided / Shift</span><strong class="cyan" id="roi-jam-saved">$0</strong></div>
+            <div class="report-kpi"><span>Output Value / Shift</span><strong class="blue" id="roi-output-val">$0</strong></div>
+            <div class="report-kpi"><span>Net Protected Value</span><strong id="roi-net-val">$0</strong></div>
+            <div class="report-kpi"><span>False Alarms Filtered</span><strong class="amber" id="roi-false-filtered">100%</strong></div>
+          </div>
+
+          <form id="company-settings-form" class="company-form-grid">
+            <label>
+              <span>Company / Plant Name</span>
+              <input type="text" name="company_name" id="comp-name" value="Acme Operations Corp" required>
+            </label>
+            <label>
+              <span>Cost per Jam Incident ($)</span>
+              <input type="number" name="cost_per_jam" id="comp-jam-cost" min="0" step="10" value="450" required>
+            </label>
+            <label>
+              <span>Margin per Unit ($)</span>
+              <input type="number" name="unit_margin" id="comp-unit-margin" min="0" step="0.05" value="0.35" required>
+            </label>
+            <label>
+              <span>Shift Length (hours)</span>
+              <input type="number" name="shift_hours" id="comp-shift-hrs" min="1" max="24" step="0.5" value="8" required>
+            </label>
+            <label>
+              <span>Warning Alert Threshold (%)</span>
+              <input type="number" name="alert_warn_pct" id="comp-warn-pct" min="1" max="99" value="20" required>
+            </label>
+            <label>
+              <span>Critical Page Threshold (%)</span>
+              <input type="number" name="alert_crit_pct" id="comp-crit-pct" min="1" max="99" value="40" required>
+            </label>
+            <div style="grid-column:1 / -1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px">
+              <button type="submit" class="primary-btn">Save Company Policy</button>
+              <span class="muted small-note" id="company-save-status"></span>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h3>Operator Sign-Off &amp; Action Audit Log</h3>
+              <p class="muted compact">Immutable record of approved interventions, CSV uploads, and dataset changes.</p>
+            </div>
+            <button type="button" class="ghost-btn" id="clear-audit-btn">Clear Log</button>
+          </div>
+          <ul class="audit-list" id="audit-log-list">
+            <li class="muted">No operator sign-offs recorded yet. Click <strong>Approve &amp; Sign Off Action</strong> in the What-If Lab to log one.</li>
+          </ul>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Studio Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>CausalTwin</strong>
+        <p class="muted">Causal digital twin for root-cause discovery, false-alarm filtering, and minimum-intervention planning.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Studio</h4>
+        <a href="#twin-section">Live Twin</a>
+        <a href="#simulator-section">What-If Lab</a>
+        <a href="#causal-section">Cause &amp; Effect</a>
+        <a href="#replay-section">Shift Replay</a>
+      </div>
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <a href="/">Landing Page</a>
+        <a href="/login">Operator Login</a>
+      </div>
+      <div class="footer-col">
+        <h4>Data &amp; API</h4>
+        <a href="/api/data/telemetry">Telemetry CSV (2,880 rows)</a>
+        <a href="/api/data/events">Events CSV</a>
+        <a href="/docs">OpenAPI / Swagger Docs</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>01SNH-AI-01 · CausalTwin</span>
+      <span>100% Offline Local FastAPI + NumPy</span>
+    </div>
+  </footer>
+
+  <!-- Floating Twin AI Copilot -->
+  <button type="button" class="chat-launcher" id="chat-launcher" aria-label="Ask Twin Assistant" aria-expanded="false">
+    <span class="chat-launcher-dot"></span>
+    <span>Ask Twin AI</span>
+  </button>
+
+  <aside class="chat-drawer" id="chat-drawer" aria-label="CausalTwin Line Assistant" hidden>
+    <div class="chat-header">
+      <div>
+        <strong>Twin — Causal Copilot</strong>
+        <span class="chat-sub" id="chat-context-badge">Synced to live line settings</span>
+      </div>
+      <button type="button" class="ghost-btn chat-close" id="chat-close" aria-label="Close chat">✕</button>
+    </div>
+
+    <div class="chat-messages" id="chat-messages" aria-live="polite">
+      <div class="chat-msg bot">
+        <div class="chat-bubble">
+          Hi! I'm <strong>Twin</strong>, backed directly by the live causal equations. Ask why the line is backing up, test a counterfactual like <em>“What if I cut speed by 7%?”</em>, or inspect <em>“Run #92”</em>.
+        </div>
+        <div class="chat-chips">
+          <button type="button" class="chat-chip" data-q="Why is it backing up?">Why is it backing up?</button>
+          <button type="button" class="chat-chip" data-q="What if I cut speed by 7%?">Try a 7% cut?</button>
+          <button type="button" class="chat-chip" data-q="Does motor current cause jams?">Motor current myth?</button>
+          <button type="button" class="chat-chip" data-q="Compare interventions">Compare options</button>
+          <button type="button" class="chat-chip" data-q="What happened in Run #92?">Explain Run #92</button>
+        </div>
+      </div>
+    </div>
+
+    <form class="chat-form" id="chat-form">
+      <input type="text" id="chat-input" placeholder="Ask a causal question…" autocomplete="off" required>
+      <button type="submit" class="primary-btn">Send</button>
+    </form>
+  </aside>
+
+  <!-- WHOLE CAUSAL REPORT MODAL -->
+  <div class="report-backdrop" id="report-modal" hidden role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="report-sheet">
+      <div class="report-head">
+        <div>
+          <span class="eyebrow" style="margin-bottom:3px">Executive Audit &amp; Counterfactual Dossier</span>
+          <h2 id="report-modal-title" style="margin:0">CausalTwin Whole System Report</h2>
+          <p class="muted small-note" id="report-meta" style="margin:2px 0 0">Generating report…</p>
+        </div>
+        <button type="button" class="ghost-btn" id="report-close" aria-label="Close report">✕ Close</button>
+      </div>
+
+      <div class="report-toolbar">
+        <button type="button" class="primary-btn" id="report-print-btn">Print / Save PDF</button>
+        <button type="button" class="secondary-btn" id="report-dl-pptx">Download PowerPoint (.pptx)</button>
+        <button type="button" class="secondary-btn" id="report-dl-md">Download Markdown (.md)</button>
+        <button type="button" class="secondary-btn" id="report-dl-json">Download JSON (.json)</button>
+        <button type="button" class="ghost-btn" id="report-copy-btn">Copy Report</button>
+      </div>
+
+      <div class="report-body" id="report-body">
+        <p class="muted">Compiling simulation, causal graph, convergence, and holdout attribution…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPLOAD COMPANY CSV MODAL -->
+  <div class="report-backdrop" id="csv-modal" hidden role="dialog" aria-modal="true" aria-labelledby="csv-modal-title">
+    <div class="sso-modal" style="max-width:540px">
+      <div class="sso-head">
+        <span class="sso-provider-badge" id="csv-modal-title">Upload Company Telemetry CSV</span>
+        <button type="button" class="ghost-btn" id="csv-close" aria-label="Close">✕</button>
+      </div>
+      <div class="sso-mode-note">
+        Required columns: <code>run, minute, queue_before, infeed, bagger_capacity, queue, motor_current</code> (optional <code>jam</code> 0/1). CausalTwin refits all structural equations &amp; 90% CIs immediately on your plant data.
+      </div>
+      <form id="csv-upload-form" class="auth-form">
+        <label>
+          <span>Select CSV File</span>
+          <input type="file" id="csv-file-input" accept=".csv,text/csv">
+        </label>
+        <label>
+          <span>Or Paste CSV Data</span>
+          <textarea id="csv-text-input" rows="6" placeholder="run,minute,queue_before,infeed,bagger_capacity,queue,motor_current,jam&#10;1,0,14,72,64,19.48,5.54,0" required></textarea>
+        </label>
+        <p id="csv-error" class="auth-error" hidden></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="submit" class="primary-btn">Upload &amp; Refit CausalTwin</button>
+          <a href="/api/template/csv" class="secondary-btn" style="text-decoration:none;display:inline-flex;align-items:center">Download Sample CSV</a>
+          <button type="button" class="ghost-btn" id="reset-dataset-btn">Restore Bundled Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD CUSTOM COMPANY ASSET MODAL -->
+  <div class="report-backdrop" id="asset-modal" hidden role="dialog" aria-modal="true" aria-labelledby="asset-modal-title">
+    <div class="sso-modal" style="max-width:500px">
+      <div class="sso-head">
+        <span class="sso-provider-badge" id="asset-modal-title">Add Company Production Line / Asset</span>
+        <button type="button" class="ghost-btn" id="asset-close" aria-label="Close">✕</button>
+      </div>
+      <form id="asset-create-form" class="company-form-grid">
+        <label style="grid-column:1 / -1">
+          <span>Line / Asset Name</span>
+          <input type="text" name="name" placeholder="e.g. Line 04 · Carton Sealer" required>
+        </label>
+        <label>
+          <span>Throughput Unit</span>
+          <input type="text" name="unit" value="boxes" required>
+        </label>
+        <label>
+          <span>Upstream Control Label</span>
+          <input type="text" name="upstream_label" value="Infeed Conveyor" required>
+        </label>
+        <label>
+          <span>Bottleneck Station Label</span>
+          <input type="text" name="bottleneck_label" value="Case Packer" required>
+        </label>
+        <label>
+          <span>Symptom Sensor Label</span>
+          <input type="text" name="symptom_label" value="Motor Current (A)" required>
+        </label>
+        <label>
+          <span>Default Queue</span>
+          <input type="number" name="queue" step="0.5" value="19">
+        </label>
+        <label>
+          <span>Default Infeed Speed</span>
+          <input type="number" name="speed" step="0.5" value="74">
+        </label>
+        <label>
+          <span>Default Capacity</span>
+          <input type="number" name="capacity" step="0.5" value="63">
+        </label>
+        <label>
+          <span>Output Floor</span>
+          <input type="number" name="floor" step="0.5" value="61">
+        </label>
+        <div style="grid-column:1 / -1;margin-top:6px">
+          <button type="submit" class="primary-btn btn-full">Create &amp; Switch to Line</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "e5b3513d",
+    "timestamp": "2026-12-03 17:33:53 UTC",
+    "operator": "Kushagra (Google SSO)",
+    "asset_name": "Line 02 \u00b7 Beverage Bottling",
+    "action": "Approved -0% speed adjustment",
+    "baseline_risk": 0.0010491956622951798,
+    "new_risk": 0.0010491956622951798,
+    "throughput": 66.26812611901447,
+    "estimated_savings_usd": 0.0,
+    "notes": "Initial queue (8.0 loaves) decays slowly under lagged persistence (0.82/min) while capacity (68.0/min) absorbs inflow."
+  }
+]

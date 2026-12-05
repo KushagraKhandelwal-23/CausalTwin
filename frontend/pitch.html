@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CausalTwin — Interactive Judge Pitch Deck</title>
+  <script>
+    (() => {
+      const saved = localStorage.getItem("causaltwin-theme-v2");
+      if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <style>
+    body.deck-body {
+      min-height: 100vh;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .deck-progress {
+      height: 4px;
+      background: var(--surface);
+      width: 100%;
+      flex-shrink: 0;
+    }
+    .deck-progress-fill {
+      height: 100%;
+      width: 12.5%;
+      background: linear-gradient(90deg, var(--accent), var(--cyan));
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .deck-topbar {
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      flex-shrink: 0;
+    }
+
+    .deck-stage {
+      flex: 1;
+      position: relative;
+      overflow-y: auto;
+      padding: 26px 28px 86px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide {
+      display: none;
+      width: min(1160px, 100%);
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 36px 40px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      animation: slideEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide.active { display: block; }
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--cyan), var(--blue));
+    }
+
+    @keyframes slideEnter {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .slide-num-badge {
+      position: absolute;
+      top: 22px;
+      right: 28px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .slide h1 { font-size: clamp(32px, 4vw, 48px); margin-bottom: 14px; }
+    .slide h2 { font-size: clamp(24px, 3vw, 34px); margin-bottom: 10px; }
+    .slide-lead { font-size: 17px; color: var(--muted); max-width: 780px; margin-bottom: 22px; line-height: 1.58; }
+
+    .slide-two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .slide-three-col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .slide-four-col {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .slide-card {
+      background: var(--base-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+    }
+    .slide-card.coral-box { background: var(--coral-soft); border-color: rgba(225, 59, 82, 0.3); }
+    .slide-card.cyan-box { background: var(--cyan-soft); border-color: rgba(14, 159, 110, 0.35); }
+    .slide-card.accent-box { background: var(--accent-soft); border-color: var(--border-strong); }
+
+    .big-stat {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      margin: 6px 0 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sweep-mini-bars {
+      display: grid;
+      grid-template-columns: repeat(21, minmax(0, 1fr));
+      gap: 5px;
+      align-items: end;
+      height: 150px;
+      padding: 14px 12px 28px;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      position: relative;
+    }
+    .sweep-col {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      position: relative;
+      cursor: pointer;
+    }
+    .sweep-bar {
+      width: 100%;
+      border-radius: 4px 4px 2px 2px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .sweep-col:hover .sweep-bar { transform: scaleY(1.05); }
+    .sweep-col.selected .sweep-bar { outline: 2px solid var(--ink); outline-offset: 1px; }
+    .sweep-lbl {
+      position: absolute;
+      bottom: -21px;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Bottom Floating Presenter Dock */
+    .deck-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--panel-solid);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: 0 14px 38px rgba(25, 24, 37, 0.14);
+      max-width: calc(100vw - 24px);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .deck-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 4px;
+    }
+    .deck-dot {
+      width: 9px;
+      height: 9px;
+      padding: 0;
+      border-radius: 999px;
+      border: none;
+      background: var(--border-strong);
+      opacity: 0.45;
+      cursor: pointer;
+    }
+    .deck-dot.active {
+      width: 22px;
+      opacity: 1;
+      background: var(--accent);
+    }
+
+    /* Speaker Notes Drawer */
+    .notes-bar {
+      position: fixed;
+      left: 24px;
+      right: 24px;
+      bottom: 76px;
+      max-width: 780px;
+      margin: 0 auto;
+      z-index: 55;
+      background: var(--panel-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 13px 18px;
+      box-shadow: var(--shadow);
+      font-size: 13.5px;
+    }
+
+    @media (max-width: 900px) {
+      .slide-two-col, .slide-three-col, .slide-four-col { grid-template-columns: 1fr; }
+      .slide { padding: 24px 20px; }
+      body.deck-body { height: auto; overflow-y: auto; }
+    }
+
+    @media print {
+      @page { size: landscape; margin: 10mm; }
+      body.deck-body { height: auto; overflow: visible; background: #ffffff; }
+      .deck-topbar, .deck-dock, .notes-bar, .deck-progress, .bg-grid, .bg-glow { display: none !important; }
+      .deck-stage { display: block; padding: 0; overflow: visible; }
+      .slide {
+        display: block !important;
+        width: 100%;
+        box-shadow: none;
+        border: 1px solid #d4d4d8;
+        page-break-after: always;
+        margin-bottom: 18px;
+      }
+      .slide:last-child { page-break-after: auto; }
+    }
+  </style>
+</head>
+<body class="deck-body">
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <div class="deck-progress"><div class="deck-progress-fill" id="progress-fill"></div></div>
+
+  <header class="deck-topbar">
+    <a href="/" class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span class="node n1"></span>
+        <span class="node n2"></span>
+        <span class="node n3"></span>
+      </div>
+      <div>
+        <strong>CausalTwin</strong>
+        <span class="subtitle">Interactive Judge Presentation · 01SNH-AI-01</span>
+      </div>
+    </a>
+
+    <div class="nav-cta">
+      <span class="pill live-pill"><span class="pulse-dot" aria-hidden="true"></span>Live API Connected</span>
+      <button type="button" class="theme-toggle" id="theme-toggle" title="Switch Light / Dark Theme" aria-label="Toggle theme">☾</button>
+      <a href="/api/pitch/pptx" class="secondary-btn" style="text-decoration:none" download="CausalTwin_Pitch_Deck.pptx">Download PPT (.pptx)</a>
+      <button type="button" class="ghost-btn" id="btn-print">PDF / Print [P]</button>
+      <button type="button" class="primary-btn" id="btn-open-studio">Launch Live Studio →</button>
+    </div>
+  </header>
+
+  <main class="deck-stage">
+    <!-- SLIDE 1: TITLE -->
+    <section class="slide active" data-slide="1" data-note="Hook judges in 10 seconds: most operational AI predicts failure without knowing which lever actually fixes it. CausalTwin discovers cause vs symptom and prescribes the gentlest safe intervention.">
+      <span class="slide-num-badge">Slide 1 / 8</span>
+      <span class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Hackathon Presentation · Causal Digital Twin</span>
+      <h1>Stop Chasing Symptoms.<br><em>Fix the Real Cause.</em></h1>
+      <p class="slide-lead">
+        <strong>CausalTwin</strong> builds a living cause-and-effect digital twin of production &amp; operational lines—filtering out misleading downstream sensor alarms and finding the smallest upstream adjustment that prevents jams while protecting output.
+      </p>
+
+      <div class="slide-four-col" style="margin-bottom:22px">
+        <div class="slide-card">
+          <span class="muted small-note">Training Corpus</span>
+          <div class="big-stat cyan" id="s1-runs">90</div>
+          <span class="muted small-note">Historical shifts (`2,880` rows)</span>
+        </div>
+        <div class="slide-card">
+          <span class="muted small-note">Unseen Validation</span>
+          <div class="big-stat blue">30 Runs</div>
+          <span class="muted small-note">Held-out test shifts (#90–#119)</span>
+        </div>
+        <div class="slide-card">
+          <span class="muted small-note">Holdout Risk MAE</span>
+          <div class="big-stat" style="color:var(--accent)" id="s1-mae">0.6 pp</div>
+          <span class="muted small-note">Verified against plant truth</span>
+        </div>
+        <div class="slide-card">
+          <span class="muted small-note">Gentlest Fix Found</span>
+          <div class="big-stat cyan" id="s1-cut">-3%</div>
+          <span class="muted small-note">Drops risk 54.8% → 21.0%</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button type="button" class="primary-btn btn-lg" id="s1-start-btn">Next: The Core Problem →</button>
+        <button type="button" class="secondary-btn btn-lg" id="s1-tour-btn">▶ Jump to 4-Step Live Studio Tour</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: PROBLEM -->
+    <section class="slide" data-slide="2" data-note="Explain the pain point: standard anomaly detection sees motor current jump (r=0.75) and screams jam risk. Teams react to the symptom instead of pacing the upstream feed.">
+      <span class="slide-num-badge">Slide 2 / 8</span>
+      <span class="eyebrow">01 · The Operational AI Gap</span>
+      <h2>Prediction tells you <em>when</em> a jam happens — not <em>how</em> to stop it.</h2>
+      <p class="slide-lead">
+        Across factories, cloud clusters, and logistics hubs, dozens of downstream gauges spike right before a breakdown. Correlational ML flags those symptoms, triggering costly false alarms and guesswork.
+      </p>
+
+      <div class="slide-two-col">
+        <div class="slide-card coral-box">
+          <span class="compare-tag coral-tag">The Conventional ML Trap</span>
+          <h3>High Correlation ≠ Control Lever</h3>
+          <p class="muted">A classifier trained on telemetry sees <strong>Motor Current</strong> surge before every jam (<code>r = 0.75</code>) and ranks it as the #1 feature.</p>
+          <ul style="margin:10px 0 0;padding-left:18px;font-size:14px">
+            <li>Operators waste shifts inspecting motor drives &amp; sensors.</li>
+            <li>Adjusting or biasing the motor sensor yields <strong>0.0 pp</strong> jam reduction.</li>
+            <li>Over-reacting with big speed cuts starves plant throughput.</li>
+          </ul>
+        </div>
+
+        <div class="slide-card cyan-box">
+          <span class="compare-tag cyan-tag">The CausalTwin Solution</span>
+          <h3>Structural Cause + Minimum Intervention</h3>
+          <p class="muted">CausalTwin models directional equations: <code>Infeed &amp; Capacity → Queue → Motor Current + Jam Risk</code>.</p>
+          <ul style="margin:10px 0 0;padding-left:18px;font-size:14px">
+            <li>Proves downstream sensors have <strong>zero causal effect</strong> (`do(Motor) = 0.0 pp`).</li>
+            <li>Simulates paired 5-minute rollouts across `0%–20%` cuts.</li>
+            <li>Picks the <strong>gentlest feasible cut</strong> preserving output targets.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: INTERACTIVE LIVE PROOF -->
+    <section class="slide" data-slide="3" data-note="Click the 3 buttons live in front of judges! Show baseline 54.8% risk, then +2 A Motor Bias leaving risk unchanged, then -3% Infeed cut dropping risk to 21.0% while holding 64.0/min.">
+      <span class="slide-num-badge">Slide 3 / 8</span>
+      <span class="eyebrow">02 · Interactive Live Proof (Powered by FastAPI)</span>
+      <h2>Click to Test: Symptom Bias vs. Causal Fix</h2>
+      <p class="slide-lead">
+        Operating point: <code>Queue = 18 loaves</code>, <code>Infeed = 72/min</code>, <code>Bagger Cap = 64/min</code>, Goals: <code>Risk ≤ 25%</code> &amp; <code>Output ≥ 62/min</code>.
+      </p>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
+        <button type="button" class="chip-btn active" data-s3-mode="baseline">1. Do Nothing (0% cut)</button>
+        <button type="button" class="chip-btn" data-s3-mode="bias">2. Inject +2.0 A Motor Sensor Bias</button>
+        <button type="button" class="chip-btn" data-s3-mode="fix">3. Apply CausalTwin Fix (-3% Infeed)</button>
+      </div>
+
+      <div class="slide-three-col" style="margin-bottom:16px">
+        <div class="slide-card" id="s3-risk-card">
+          <span class="muted small-note">Minute-5 Jam Risk</span>
+          <div class="big-stat coral" id="s3-risk">54.8%</div>
+          <span class="muted small-note" id="s3-risk-note">Above 25% comfort limit</span>
+        </div>
+        <div class="slide-card">
+          <span class="muted small-note">Expected Throughput</span>
+          <div class="big-stat blue" id="s3-tp">64.0/m</div>
+          <span class="muted small-note">Floor goal: ≥ 62.0 loaves/min</span>
+        </div>
+        <div class="slide-card">
+          <span class="muted small-note">Motor Sensor Reading</span>
+          <div class="big-stat amber" id="s3-motor">7.3 A</div>
+          <span class="muted small-note" id="s3-motor-note">Downstream symptom gauge</span>
+        </div>
+      </div>
+
+      <div class="slide-card accent-box">
+        <strong id="s3-verdict-title">Baseline Crisis:</strong>
+        <span id="s3-verdict-body" class="muted">Infeed exceeds bagger pace by +8.0 loaves/min, pushing queue toward 34.4 loaves and 54.8% jam risk.</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: ARCHITECTURE & CAUSAL GRAPH -->
+    <section class="slide" data-slide="4" data-note="Walk through the 4-stage pipeline and point out the live learned weights with tight 90% bootstrap intervals—everything runs in milliseconds locally in NumPy.">
+      <span class="slide-num-badge">Slide 4 / 8</span>
+      <span class="eyebrow">03 · Architecture &amp; Structural Equations</span>
+      <h2>Four-Stage Local Causal Engine</h2>
+      <p class="slide-lead">Zero cloud latency or brittle external LLMs—every equation and 20-resample bootstrap interval is computed locally in NumPy.</p>
+
+      <div class="slide-four-col" style="margin-bottom:18px">
+        <div class="slide-card">
+          <span class="compare-tag cyan-tag">1. Join Feeds</span>
+          <h3>Telemetry + Events</h3>
+          <p class="small-note muted">Aligns minute-level queue, infeed, bagger pace, motor current, and trial logs.</p>
+        </div>
+        <div class="slide-card">
+          <span class="compare-tag cyan-tag">2. Constrained Fit</span>
+          <h3>Structural Equations</h3>
+          <p class="small-note muted">Censored queue transition (`lstsq`), motor regression, and Newton logistic jam risk.</p>
+        </div>
+        <div class="slide-card">
+          <span class="compare-tag cyan-tag">3. Counterfactuals</span>
+          <h3>Paired Rollouts</h3>
+          <p class="small-note muted">96 shared shock paths evaluate every 1% cut (`0–20%`) with 90% bootstrap CIs.</p>
+        </div>
+        <div class="slide-card">
+          <span class="compare-tag cyan-tag">4. Holdout Audit</span>
+          <h3>Unseen Truth Check</h3>
+          <p class="small-note muted">Benchmarks baseline risk MAE and 10% effect MAE on 30 unseen shifts.</p>
+        </div>
+      </div>
+
+      <div class="slide-card">
+        <div class="section-head" style="margin-bottom:8px">
+          <h3>Live Learned Causal Edge Weights (90% Bootstrap CI)</h3>
+          <span class="pill" id="s4-runs-pill">Corpus: 90+ shifts</span>
+        </div>
+        <div class="report-table-wrap">
+          <table class="report-table">
+            <thead><tr><th>Causal Link</th><th>Weight</th><th>90% CI</th><th>Evidence Source</th></tr></thead>
+            <tbody id="s4-edges-body">
+              <tr><td colspan="4" class="muted">Loading live causal edges…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: INTERACTIVE SPEED SWEEP -->
+    <section class="slide" data-slide="5" data-note="Drag the slider or click any bar! Point out how 2% leaves risk at 30.6% (misses target), while 3% hits 21.0% risk and 64.0/min output—proving why CausalTwin avoids unnecessary over-slowing.">
+      <span class="slide-num-badge">Slide 5 / 8</span>
+      <span class="eyebrow">04 · Interactive Optimization Sweep</span>
+      <h2>Finding the Minimum Viable Intervention (0%–20%)</h2>
+      <p class="slide-lead">Drag the slider or click any bar below to inspect how each 1% speed reduction trades jam risk against throughput.</p>
+
+      <div class="slide-card" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+          <label for="s5-slider" style="font-weight:700">Selected Infeed Reduction: <span class="cyan" id="s5-cut-lbl">-3%</span></label>
+          <span class="pill" id="s5-status-pill">Hits Both Goals ★</span>
+        </div>
+        <input type="range" id="s5-slider" min="0" max="20" step="1" value="3" style="margin-bottom:14px">
+        <div class="sweep-mini-bars" id="s5-bars"></div>
+      </div>
+
+      <div class="slide-three-col">
+        <div class="slide-card">
+          <span class="muted small-note">Minute-5 Jam Risk</span>
+          <div class="big-stat" id="s5-risk">21.0%</div>
+        </div>
+        <div class="slide-card">
+          <span class="muted small-note">Expected Output</span>
+          <div class="big-stat blue" id="s5-tp">64.0/m</div>
+        </div>
+        <div class="slide-card">
+          <span class="muted small-note">Projected Min-5 Queue</span>
+          <div class="big-stat" id="s5-q">26.9</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: VALIDATION & ATTRIBUTION -->
+    <section class="slide" data-slide="6" data-note="Show judges real empirical rigor: as data grows 30 -> 60 -> 90 runs, error drops below 0.6 pp. And on unseen Run #92 (18 jams), CausalTwin isolates 100% inflow surplus and proves an 11% cut at minute 5 saves it.">
+      <span class="slide-num-badge">Slide 6 / 8</span>
+      <span class="eyebrow">05 · Empirical Validation &amp; Root-Cause Attribution</span>
+      <h2>Tested on 30 Unseen Plant Shifts (`Runs #90–#119`)</h2>
+      <p class="slide-lead">Every forecast and causal intervention is benchmarked against unseen plant episodes—not just training fit.</p>
+
+      <div class="slide-two-col">
+        <div class="slide-card">
+          <h3>Learning Convergence (`30 → 60 → 90`)</h3>
+          <div class="report-table-wrap" style="margin-top:10px">
+            <table class="report-table">
+              <thead><tr><th>Batch</th><th>Risk MAE</th><th>10% Effect MAE</th><th>Motor r</th></tr></thead>
+              <tbody id="s6-conv-body">
+                <tr><td colspan="4" class="muted">Loading convergence…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="slide-card coral-box">
+          <span class="compare-tag coral-tag">Unseen Incident Deep-Dive · Run #92</span>
+          <h3>Counterfactual Prevention</h3>
+          <p id="s6-attr-summary" style="font-size:14px;margin:8px 0 12px">Loading Run #92 attribution…</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="slide-card" style="padding:10px 12px">
+              <span class="muted small-note">Infeed Surplus Driver</span>
+              <strong id="s6-inflow" class="coral" style="font-size:20px;display:block">100%</strong>
+            </div>
+            <div class="slide-card" style="padding:10px 12px">
+              <span class="muted small-note">Minute-5 Counterfactual</span>
+              <strong id="s6-cf" class="cyan" style="font-size:20px;display:block">-11% → 23.3%</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: COMPANY & PLATFORM CAPABILITIES -->
+    <section class="slide" data-slide="7" data-note="Explain why this isn't just a toy bakery demo: companies can upload their own CSVs, configure multiple production lines, track dollar ROI per shift, sign off audit logs, and export whole PDF/MD/JSON reports.">
+      <span class="slide-num-badge">Slide 7 / 8</span>
+      <span class="eyebrow">06 · Built for Real Enterprise Adoption</span>
+      <h2>From Hackathon Prototype to Company Control Room</h2>
+      <p class="slide-lead">Same causal architecture across Manufacturing, Cloud/SRE, Smart Grids, and Fulfillment Logistics.</p>
+
+      <div class="slide-three-col">
+        <div class="slide-card">
+          <span class="compare-tag cyan-tag">Custom Data</span>
+          <h3>Real Company CSV Upload</h3>
+          <p class="small-note muted">Upload plant telemetry CSVs via UI or API and refit all structural equations and 90% CIs on the fly.</p>
+        </div>
+        <div class="slide-card">
+          <span class="compare-tag cyan-tag">Multi-Line Ops</span>
+          <h3>Asset Switcher &amp; ROI</h3>
+          <p class="small-note muted">Switch between Bakery, Beverage Bottling, Parcel Sortation, or custom lines with live $/shift jam savings.</p>
+        </div>
+        <div class="slide-card">
+          <span class="compare-tag cyan-tag">Governance</span>
+          <h3>Sign-Offs, Copilot &amp; Reports</h3>
+          <p class="small-note muted">Operator audit trail, Ask Twin AI natural-language copilot, and 1-click Whole Report (PDF / MD / JSON).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: LIVE DEMO CTA -->
+    <section class="slide" data-slide="8" data-note="Close with confidence and click 'Launch 4-Step Live Studio Tour' to walk the judges straight into the animated conveyor twin, causal graph, and replay!">
+      <span class="slide-num-badge">Slide 8 / 8</span>
+      <span class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>07 · Thank You · Live Demo Ready</span>
+      <h2>See <em>CausalTwin</em> Run Live on Line 01</h2>
+      <p class="slide-lead">
+        Ready to walk through the animated packaging twin, `+2 A` false-alarm proof, 0–20% counterfactual sweep, and Run #92 replay in 60 seconds.
+      </p>
+
+      <div class="slide-two-col" style="margin-bottom:22px">
+        <div class="slide-card cyan-box">
+          <h3>Why CausalTwin Wins</h3>
+          <ul style="margin:6px 0 0;padding-left:18px;font-size:14px">
+            <li>Separates true control levers from downstream symptom traps (`0.0 pp`).</li>
+            <li>Prescribes the <strong>gentlest viable intervention</strong> preserving SLA throughput.</li>
+            <li>Validated at <strong>0.6 pp Risk MAE</strong> across 30 unseen holdout runs.</li>
+            <li>100% offline FastAPI + NumPy with company CSV upload &amp; ROI audit trail.</li>
+          </ul>
+        </div>
+        <div class="slide-card accent-box" style="display:flex;flex-direction:column;justify-content:center;gap:10px">
+          <button type="button" class="primary-btn btn-lg" id="s8-tour-btn">▶ Launch 4-Step Live Studio Tour</button>
+          <a href="/api/pitch/pptx" class="secondary-btn btn-lg" style="text-decoration:none" download="CausalTwin_Pitch_Deck.pptx">Download PowerPoint (.pptx)</a>
+          <button type="button" class="secondary-btn btn-lg" id="s8-studio-btn">Open Operations Studio</button>
+          <button type="button" class="ghost-btn btn-lg" id="s8-print-btn">Export Slides as PDF</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Speaker Notes Drawer -->
+  <aside class="notes-bar" id="notes-bar" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent)">Presenter Speaker Notes</strong>
+      <button type="button" class="ghost-btn" id="notes-close" style="padding:2px 8px;font-size:11px">Hide [S]</button>
+    </div>
+    <p id="notes-text" style="margin:0;color:var(--ink)"></p>
+  </aside>
+
+  <!-- Bottom Presenter Dock -->
+  <nav class="deck-dock" aria-label="Presentation controls">
+    <button type="button" class="ghost-btn" id="btn-prev">← Prev</button>
+    <div class="deck-dots" id="deck-dots"></div>
+    <span class="muted small-note tabular" id="slide-counter">1 / 8</span>
+    <button type="button" class="primary-btn" id="btn-next">Next →</button>
+    <button type="button" class="ghost-btn" id="btn-notes" title="Toggle Speaker Notes (S)">Notes [S]</button>
+    <button type="button" class="ghost-btn" id="btn-fs" title="Toggle Fullscreen (F)">Fullscreen [F]</button>
+  </nav>
+
+  <script type="module">
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => [...document.querySelectorAll(s)];
+    const slides = $$(".slide");
+    const total = slides.length;
+    let current = 0;
+
+    // Theme toggle
+    const themeBtn = $("#theme-toggle");
+    const syncTheme = () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      themeBtn.textContent = cur === "dark" ? "☀" : "☾";
+    };
+    syncTheme();
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("causaltwin-theme-v2", next);
+      syncTheme();
+    });
+
+    // Build dots
+    const dotsWrap = $("#deck-dots");
+    slides.forEach((_, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "deck-dot" + (idx === 0 ? " active" : "");
+      b.ariaLabel = `Go to slide ${idx + 1}`;
+      b.addEventListener("click", () => showSlide(idx));
+      dotsWrap.appendChild(b);
+    });
+
+    function showSlide(idx) {
+      current = Math.max(0, Math.min(total - 1, idx));
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
+      $$(".deck-dot").forEach((d, i) => d.classList.toggle("active", i === current));
+      $("#slide-counter").textContent = `${current + 1} / ${total}`;
+      $("#progress-fill").style.width = `${((current + 1) / total) * 100}%`;
+      $("#btn-prev").disabled = current === 0;
+      $("#btn-next").textContent = current === total - 1 ? "Finish ✓" : "Next →";
+      $("#notes-text").textContent = slides[current].dataset.note || "";
+    }
+
+    $("#btn-prev").addEventListener("click", () => showSlide(current - 1));
+    $("#btn-next").addEventListener("click", () => current === total - 1 ? enterStudio(true) : showSlide(current + 1));
+    $("#s1-start-btn").addEventListener("click", () => showSlide(1));
+
+    // Notes & Fullscreen & Print
+    const notesBar = $("#notes-bar");
+    const toggleNotes = () => { notesBar.hidden = !notesBar.hidden; };
+    $("#btn-notes").addEventListener("click", toggleNotes);
+    $("#notes-close").addEventListener("click", () => { notesBar.hidden = true; });
+    $("#btn-print").addEventListener("click", () => window.print());
+    $("#s8-print-btn").addEventListener("click", () => window.print());
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+    $("#btn-fs").addEventListener("click", toggleFullscreen);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT") return;
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); showSlide(current + 1); }
+      else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); showSlide(current - 1); }
+      else if (e.key.toLowerCase() === "s") toggleNotes();
+      else if (e.key.toLowerCase() === "f") toggleFullscreen();
+      else if (e.key.toLowerCase() === "p") window.print();
+      else if (/^[1-8]$/.test(e.key)) showSlide(Number(e.key) - 1);
+    });
+
+    async function enterStudio(tour = false) {
+      await fetch("/api/auth/demo", { method: "POST" }).catch(() => {});
+      window.location.href = tour ? "/app?tour=1" : "/app";
+    }
+    $("#btn-open-studio").addEventListener("click", () => enterStudio(false));
+    $("#s1-tour-btn").addEventListener("click", () => enterStudio(true));
+    $("#s8-tour-btn").addEventListener("click", () => enterStudio(true));
+    $("#s8-studio-btn").addEventListener("click", () => enterStudio(false));
+
+    // Hydrate live interactive slides from /api/report
+    let liveReport = null;
+    async function hydrateDeck() {
+      try {
+        const res = await fetch("/api/report?run_id=92");
+        if (!res.ok) return;
+        liveReport = await res.json();
+        const a = liveReport.assessment;
+        const g = liveReport.graph;
+        const v = liveReport.validation;
+
+        $("#s1-runs").textContent = g.runs;
+        $("#s1-mae").textContent = `${(v.risk_mae * 100).toFixed(1)} pp`;
+        $("#s1-cut").textContent = a.recommendation ? `-${a.recommendation.reduction}%` : "Cap +";
+
+        // Slide 4 edges
+        $("#s4-runs-pill").textContent = `Corpus: ${g.runs} shifts`;
+        $("#s4-edges-body").replaceChildren(...g.edges.map((e) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${e.parent} → ${e.child}</strong></td>
+            <td>${e.weight >= 0 ? "+" : ""}${e.weight.toFixed(3)}</td>
+            <td>[${e.interval.map((x) => x.toFixed(3)).join(", ")}]</td>
+            <td>${e.evidence}</td>
+          `;
+          return tr;
+        }));
+
+        // Slide 5 sweep bars
+        renderSweep(3);
+
+        // Slide 6 convergence + attribution
+        $("#s6-conv-body").replaceChildren(...liveReport.convergence.map((c) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${c.runs} runs</strong></td>
+            <td>${(c.risk_mae * 100).toFixed(2)} pp</td>
+            <td>${(c.effect_mae * 100).toFixed(2)} pp</td>
+            <td>${c.motor_jam_correlation.toFixed(3)}</td>
+          `;
+          return tr;
+        }));
+        const attr = liveReport.attribution;
+        $("#s6-attr-summary").textContent = attr.summary;
+        $("#s6-inflow").textContent = `${attr.inflow_attribution_pct.toFixed(0)}%`;
+        $("#s6-cf").textContent = `-${attr.counterfactual_fix.reduction}% → ${(attr.counterfactual_fix.risk * 100).toFixed(1)}%`;
+
+        renderSlide3("baseline");
+      } catch {
+        // Non-blocking
+      }
+    }
+
+    function renderSlide3(mode) {
+      if (!liveReport) return;
+      const base = liveReport.assessment.baseline;
+      const rec = liveReport.assessment.recommendation?.result || liveReport.assessment.selected;
+      const recCut = liveReport.assessment.recommendation?.reduction ?? 3;
+      const riskEl = $("#s3-risk");
+
+      if (mode === "baseline") {
+        riskEl.textContent = `${(base.risk * 100).toFixed(1)}%`;
+        riskEl.className = "big-stat coral";
+        $("#s3-risk-note").textContent = "Above 25% comfort limit";
+        $("#s3-tp").textContent = `${base.throughput.toFixed(1)}/m`;
+        $("#s3-motor").textContent = `${base.motor_current.toFixed(1)} A`;
+        $("#s3-motor-note").textContent = "Downstream symptom gauge";
+        $("#s3-verdict-title").textContent = "Baseline Crisis (0% cut):";
+        $("#s3-verdict-body").textContent = liveReport.assessment.diagnosis.root_cause;
+      } else if (mode === "bias") {
+        riskEl.textContent = `${(base.risk * 100).toFixed(1)}%`;
+        riskEl.className = "big-stat coral";
+        $("#s3-risk-note").textContent = "0.0 pp change! Sensor bias ignored";
+        $("#s3-tp").textContent = `${base.throughput.toFixed(1)}/m`;
+        $("#s3-motor").textContent = `${(base.motor_current + 2).toFixed(1)} A (+2.0!)`;
+        $("#s3-motor-note").textContent = "False alarm injected on gauge";
+        $("#s3-verdict-title").textContent = "False Alarm Proof (+2.0 A Motor Bias):";
+        $("#s3-verdict-body").textContent = "Motor current jumps +2.0 A, yet jam risk remains completely unchanged because Motor current is downstream of Queue.";
+      } else {
+        riskEl.textContent = `${(rec.risk * 100).toFixed(1)}%`;
+        riskEl.className = "big-stat cyan";
+        $("#s3-risk-note").textContent = `Dropped -${((base.risk - rec.risk) * 100).toFixed(1)} pp (Safe ≤ 25%)`;
+        $("#s3-tp").textContent = `${rec.throughput.toFixed(1)}/m`;
+        $("#s3-motor").textContent = `${rec.motor_current.toFixed(1)} A`;
+        $("#s3-motor-note").textContent = "Drops naturally as queue clears";
+        $("#s3-verdict-title").textContent = `Gentlest Causal Fix (-${recCut}% Infeed):`;
+        $("#s3-verdict-body").textContent = `Slowing upstream belt by just ${recCut}% resolves the jam risk below 25% while keeping throughput at ${rec.throughput.toFixed(1)} loaves/min.`;
+      }
+    }
+
+    $$("[data-s3-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $$("[data-s3-mode]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderSlide3(btn.dataset.s3Mode);
+      });
+    });
+
+    function renderSweep(selectedIdx) {
+      if (!liveReport) return;
+      const list = liveReport.assessment.candidates;
+      const recIdx = liveReport.assessment.recommendation?.reduction;
+      const item = list[selectedIdx];
+      $("#s5-cut-lbl").textContent = `-${selectedIdx}%`;
+      $("#s5-risk").textContent = `${(item.risk * 100).toFixed(1)}%`;
+      $("#s5-risk").className = `big-stat ${item.feasible ? "cyan" : "coral"}`;
+      $("#s5-tp").textContent = `${item.throughput.toFixed(1)}/m`;
+      $("#s5-q").textContent = `${item.queue.toFixed(1)}`;
+      $("#s5-status-pill").textContent = item.feasible
+        ? (selectedIdx === recIdx ? "Gentlest Optimal Fix ★" : "Meets Goals")
+        : "Misses Target";
+
+      const wrap = $("#s5-bars");
+      wrap.replaceChildren(...list.map((c, idx) => {
+        const col = document.createElement("div");
+        col.className = "sweep-col" + (idx === selectedIdx ? " selected" : "");
+        col.title = `-${idx}% cut: ${(c.risk * 100).toFixed(1)}% risk, ${c.throughput.toFixed(1)}/min`;
+        const hPct = Math.max(6, Math.round(c.risk * 100));
+        const bg = c.feasible ? "var(--cyan)" : "var(--coral)";
+        col.innerHTML = `
+          <div class="sweep-bar" style="height:${hPct}%;background:${bg};opacity:${idx === selectedIdx ? 1 : 0.72}"></div>
+          ${idx % 2 === 0 ? `<span class="sweep-lbl">${idx}%</span>` : ""}
+        `;
+        col.addEventListener("click", () => {
+          $("#s5-slider").value = idx;
+          renderSweep(idx);
+        });
+        return col;
+      }));
+    }
+
+    $("#s5-slider").addEventListener("input", (e) => renderSweep(Number(e.target.value)));
+
+    showSlide(0);
+    hydrateDeck();
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "operator@causaltwin.local": {
+    "email": "operator@causaltwin.local",
+    "name": "Maya Lin",
+    "role": "Line Lead (Demo)",
+    "salt": "96dc5f39a6f0b9a09c11592f3dff7563",
+    "password_hash": "5f28e9185867f07a384f84835d4f15437e715e3e0511e1def3e3c953860b737b"
+  },
+  "kushagra.verify@plant.local": {
+    "email": "kushagra.verify@plant.local",
+    "name": "Kushagra Operator",
+    "role": "Operations Lead",
+    "salt": "e6b5ef85254ba541b7afb761ee49347f",
+    "password_hash": "e62426decedb871254edfa5881841258ce0dd90b9a2c214496db2e37907b8c8f"
+  },
+  "kushagra@gmail.com": {
+    "email": "kushagra@gmail.com",
+    "name": "Kushagra",
+    "role": "Google SSO",
+    "provider": "google",
+    "salt": "6de447502e0f8ecd804aa03a22b0c3f2",
+    "password_hash": "a70eac2b600b5e046402583a865fbf5496a2f88ebb1d15084339ca6a1215b0fb"
+  }
+}

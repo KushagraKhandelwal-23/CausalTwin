@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CausalTwin — Stop Chasing Symptoms. Fix the Real Cause.</title>
+  <script>
+    (() => {
+      const saved = localStorage.getItem("causaltwin-theme-v2");
+      if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="node n1"></span>
+          <span class="node n2"></span>
+          <span class="node n3"></span>
+        </div>
+        <div>
+          <strong>CausalTwin</strong>
+          <span class="subtitle">Causal Digital Twin · 01SNH-AI-01</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Landing navigation">
+        <a href="#why" class="nav-link">Why Causal AI</a>
+        <a href="#architecture" class="nav-link">Architecture</a>
+        <a href="#domains" class="nav-link">Domains</a>
+        <a href="/pitch" class="nav-link">Pitch Deck</a>
+        <a href="/docs" class="nav-link">OpenAPI</a>
+      </nav>
+
+      <div class="nav-cta">
+        <button type="button" class="theme-toggle" id="theme-toggle" title="Switch Light / Dark Theme" aria-label="Toggle theme">☀</button>
+        <a href="/login" class="ghost-btn" id="nav-auth-link">Sign In</a>
+        <button type="button" class="nav-btn" id="nav-demo-btn">Launch Live Studio →</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Live Local Engine · FastAPI + Structural Causal NumPy
+          </span>
+          <h1>Know <em>why</em> your line jams — and the gentlest fix to stop it.</h1>
+          <p class="hero-lead">
+            Predictive alerts warn you that trouble is coming, yet leave operators guessing which dial works.
+            <strong>CausalTwin</strong> learns a constrained cause-and-effect twin from past shifts, filters out downstream false alarms, and computes the smallest upstream change that preserves output.
+          </p>
+          <div class="hero-buttons">
+            <button type="button" class="primary-btn btn-lg" id="hero-tour-btn">▶ Launch Guided Judge Tour</button>
+            <button type="button" class="secondary-btn btn-lg" id="hero-demo-btn">Open Operations Studio</button>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-item">
+              <strong id="land-runs">90</strong>
+              <span>Training Shifts</span>
+            </div>
+            <div class="stat-item">
+              <strong id="land-holdout">30</strong>
+              <span>Unseen Holdout Runs</span>
+            </div>
+            <div class="stat-item">
+              <strong id="land-mae">0.7 pp</strong>
+              <span>Holdout Risk MAE</span>
+            </div>
+            <div class="stat-item">
+              <strong id="land-effect-mae">0.6 pp</strong>
+              <span>Intervention MAE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Live Proof Card powered by /api/scenario -->
+        <div class="hero-showcase">
+          <div class="showcase-card">
+            <div class="showcase-header">
+              <span class="showcase-badge">Live Causal Proof · Line 01</span>
+              <div class="mini-toggle-group" role="tablist" aria-label="Live hero proof modes">
+                <button type="button" class="mini-toggle-btn active" data-proof="compare">Trap vs. Fix</button>
+                <button type="button" class="mini-toggle-btn" data-proof="baseline">Do Nothing</button>
+                <button type="button" class="mini-toggle-btn" data-proof="bias">+2 A Bias</button>
+              </div>
+            </div>
+
+            <div id="proof-compare-view">
+              <div class="compare-block trap-block">
+                <div class="compare-tag coral-tag">Correlation Trap (Conventional ML)</div>
+                <p class="compare-quote">“Motor current spikes strongly before jams (<strong>r = <span id="land-corr">0.75</span></strong>).”</p>
+                <div class="compare-result">
+                  <span>Intervening on motor gauge (+2.0 A)</span>
+                  <strong class="coral">0.0 pp risk change</strong>
+                </div>
+              </div>
+
+              <div class="compare-arrow" aria-hidden="true">↓ Counterfactual do(Infeed) Search</div>
+
+              <div class="compare-block causal-block">
+                <div class="compare-tag cyan-tag">Smallest Feasible Causal Fix</div>
+                <p class="compare-quote" id="land-rec-text">
+                  “Slowing the infeed belt by <strong>3%</strong> drops minute-5 jam risk from 54.4% to 21.1% while keeping 64.0 loaves/min.”
+                </p>
+                <div class="compare-result">
+                  <span>Optimal Minimum Cut</span>
+                  <strong class="cyan" id="land-rec-pill">Slow belt 3%</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="landing-mini-metrics">
+              <div class="mini-metric">
+                <span>Min-5 Jam Risk</span>
+                <strong id="land-metric-risk" class="cyan">21.1%</strong>
+              </div>
+              <div class="mini-metric">
+                <span>Throughput</span>
+                <strong id="land-metric-tp" class="blue">64.0/m</strong>
+              </div>
+              <div class="mini-metric">
+                <span>Motor Gauge</span>
+                <strong id="land-metric-motor" class="amber">5.6 A</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY CAUSALTWIN -->
+    <section class="site-section" id="why">
+      <div class="section-intro">
+        <span class="eyebrow">The Breakthrough</span>
+        <h2>Correlation flags trouble. Causation solves it.</h2>
+        <p>When downstream sensors and upstream controls move together, black-box models confuse symptoms with causes. CausalTwin separates what you observe from what you can actually change.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon">01</div>
+          <h3>Rejects Downstream False Alarms</h3>
+          <p>Proves mathematically via <code>Queue → Motor current</code> that altering a downstream gauge yields <code>0.0 pp</code> jam improvement.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">02</div>
+          <h3>Paired Counterfactual Rollouts</h3>
+          <p>Simulates identical stochastic shocks across every 1% adjustment from <code>0%–20%</code> with 90% episode bootstrap confidence intervals.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">03</div>
+          <h3>Continuous Learning &amp; Copilot</h3>
+          <p>Streams new fault or smooth shifts live, replays 30 unseen holdout runs with root-cause attribution, and answers natural-language queries.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE -->
+    <section class="site-section" id="architecture">
+      <div class="section-intro">
+        <span class="eyebrow">Under the Hood</span>
+        <h2>Four-Stage Structural Causal Pipeline</h2>
+        <p>Zero external APIs or cloud dependencies — 2,880 telemetry rows and event logs processed locally in milliseconds.</p>
+      </div>
+
+      <div class="pipeline-strip">
+        <div class="pipe-step">
+          <span class="compare-tag cyan-tag">Stage 1 · Ingest</span>
+          <h3>Time-Aligned Telemetry</h3>
+          <p class="small-note muted">Joins minute-by-minute queue, infeed, bagger pace, motor current, and randomized trial events.</p>
+          <code>data/telemetry.csv</code>
+        </div>
+        <div class="pipe-step">
+          <span class="compare-tag cyan-tag">Stage 2 · Learn</span>
+          <h3>Constrained Equations</h3>
+          <p class="small-note muted">Fits censored queue physics, linear motor gauge model, and regularized logistic jam risk.</p>
+          <code>20× Bootstrap CIs</code>
+        </div>
+        <div class="pipe-step">
+          <span class="compare-tag cyan-tag">Stage 3 · Search</span>
+          <h3>Minimum do() Cut</h3>
+          <p class="small-note muted">Evaluates 0–20% speed cuts under identical shock draws to find the gentlest feasible fix.</p>
+          <code>Risk ≤ Target &amp; Output ≥ Floor</code>
+        </div>
+        <div class="pipe-step">
+          <span class="compare-tag cyan-tag">Stage 4 · Verify</span>
+          <h3>Unseen Shift Validation</h3>
+          <p class="small-note muted">Benchmarks baseline risk MAE and 10% intervention effect MAE across 30 held-out runs.</p>
+          <code>Runs #90–#119</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE DOMAIN SWITCHER -->
+    <section class="site-section" id="domains">
+      <div class="section-intro">
+        <span class="eyebrow">Generalizable Architecture</span>
+        <h2>One Causal Motif. Any Queue-Driven System.</h2>
+        <p>Select an industry to see how CausalTwin maps upstream levers, bottleneck capacity, and misleading downstream symptoms.</p>
+      </div>
+
+      <div class="domain-tabs" role="tablist" aria-label="Industry domains">
+        <button type="button" class="domain-tab active" data-domain="packaging">Bread Packaging</button>
+        <button type="button" class="domain-tab" data-domain="cloud">Cloud &amp; Kubernetes</button>
+        <button type="button" class="domain-tab" data-domain="energy">Smart Power Grids</button>
+        <button type="button" class="domain-tab" data-domain="logistics">Fulfillment Docks</button>
+      </div>
+
+      <div class="domain-panel" id="domain-panel">
+        <div>
+          <span class="compare-tag cyan-tag" id="dom-badge">Active Prototype</span>
+          <h3 id="dom-title" style="font-size:22px;margin-top:6px;">High-Speed Bakery Packaging Line</h3>
+          <p id="dom-desc" class="muted">When a downstream bagger slows down, bread stacks in the buffer and motor current climbs. Slowing the upstream infeed belt by the smallest feasible percentage stops jams without starving output.</p>
+        </div>
+        <div class="domain-map-list">
+          <div class="domain-map-box">
+            <span>Control Lever (do)</span>
+            <strong id="dom-lever">Infeed Belt Speed</strong>
+          </div>
+          <div class="domain-map-box">
+            <span>Bottleneck Capacity</span>
+            <strong id="dom-cap">Bagger Sealing Pace</strong>
+          </div>
+          <div class="domain-map-box">
+            <span>Accumulating State</span>
+            <strong id="dom-state">Loaves in Buffer</strong>
+          </div>
+          <div class="domain-map-box">
+            <span>Misleading Symptom</span>
+            <strong id="dom-symptom" class="amber">Motor Current (A)</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta-banner">
+        <div>
+          <h3>Experience the Operations Studio in One Click</h3>
+          <p class="muted">Watch loaves move on the animated conveyor twin, run the 4-step Judge Pitch Tour, or test Twin AI Copilot.</p>
+        </div>
+        <div class="hero-buttons" style="margin-bottom:0">
+          <button type="button" class="primary-btn btn-lg" id="cta-tour-btn">▶ Start 4-Step Judge Tour</button>
+          <a href="/login" class="secondary-btn btn-lg">Sign In / Register</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" style="padding-bottom:36px">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>CausalTwin</strong>
+        <p class="muted">Causal digital twin for root-cause discovery, false-alarm rejection, and minimum-intervention planning.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <a href="/">Home</a>
+        <a href="/login">Sign In</a>
+        <a href="/app">Operations Studio</a>
+      </div>
+      <div class="footer-col">
+        <h4>Architecture</h4>
+        <a href="#why">Why Causal AI</a>
+        <a href="#architecture">Pipeline</a>
+        <a href="#domains">Industry Fit</a>
+      </div>
+      <div class="footer-col">
+        <h4>Data &amp; API</h4>
+        <a href="/api/data/telemetry">Telemetry CSV</a>
+        <a href="/api/data/events">Events CSV</a>
+        <a href="/docs">OpenAPI / Swagger</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>01SNH-AI-01 · CausalTwin</span>
+      <span>100% Offline Local FastAPI + NumPy</span>
+    </div>
+  </footer>
+
+  <!-- Floating Twin AI Drawer (Answers any clicked box or typed question) -->
+  <button type="button" class="chat-launcher" id="chat-launcher" aria-label="Ask Twin AI" aria-expanded="false">
+    <span class="chat-launcher-dot"></span>
+    <span>Ask Twin AI</span>
+  </button>
+
+  <aside class="chat-drawer" id="chat-drawer" aria-label="CausalTwin Assistant" hidden>
+    <div class="chat-header">
+      <div>
+        <strong>Twin — Causal Copilot</strong>
+        <span class="chat-sub" id="chat-context-badge">Click any box on the page or ask below</span>
+      </div>
+      <button type="button" class="ghost-btn chat-close" id="chat-close" aria-label="Close chat">✕</button>
+    </div>
+    <div class="chat-messages" id="chat-messages" aria-live="polite">
+      <div class="chat-msg bot">
+        <div class="chat-bubble">
+          Click <strong>any box or metric card</strong> on this page for an instant live causal answer, or ask any question below.
+        </div>
+        <div class="chat-chips">
+          <button type="button" class="chat-chip" data-q="Solve all problems">Solve all problems</button>
+          <button type="button" class="chat-chip" data-q="Does motor current cause jams?">Motor current myth?</button>
+          <button type="button" class="chat-chip" data-q="How accurate is the causal model?">Holdout accuracy?</button>
+          <button type="button" class="chat-chip" data-q="Explain Run #92">Explain Run #92</button>
+        </div>
+      </div>
+    </div>
+    <form class="chat-form" id="chat-form">
+      <input type="text" id="chat-input" placeholder="Ask about any box or metric…" autocomplete="off" required>
+      <button type="submit" class="primary-btn">Send</button>
+    </form>
+  </aside>
+
+  <script type="module">
+    const $ = (s) => document.querySelector(s);
+
+    // Theme toggle
+    const themeBtn = $("#theme-toggle");
+    function syncThemeIcon() {
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      themeBtn.textContent = cur === "dark" ? "☀" : "☾";
+    }
+    syncThemeIcon();
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("causaltwin-theme-v2", next);
+      syncThemeIcon();
+    });
+
+    async function enterDemo(withTour = false) {
+      const res = await fetch("/api/auth/demo", { method: "POST" });
+      if (res.ok) window.location.href = withTour ? "/app?tour=1" : "/app";
+    }
+    $("#nav-demo-btn").addEventListener("click", () => enterDemo(false));
+    $("#hero-demo-btn").addEventListener("click", () => enterDemo(false));
+    $("#hero-tour-btn").addEventListener("click", () => enterDemo(true));
+    $("#cta-tour-btn").addEventListener("click", () => enterDemo(true));
+
+    // Check auth
+    fetch("/api/auth/me").then((r) => r.json()).then((data) => {
+      if (data.authenticated) {
+        $("#nav-auth-link").textContent = "Account Active";
+        $("#nav-auth-link").href = "/app";
+      }
+    }).catch(() => {});
+
+    // Hydrate real numbers from live CausalTwin backend
+    let liveScenario = null;
+    async function hydrateLiveProof() {
+      try {
+        const [graph, val, scen] = await Promise.all([
+          fetch("/api/graph?batch=90").then((r) => r.json()),
+          fetch("/api/validation?batch=90").then((r) => r.json()),
+          fetch("/api/scenario", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ batch: 90, queue: 18, speed: 72, capacity: 64, reduction: 3, target: 0.25, floor: 62 }),
+          }).then((r) => r.json()),
+        ]);
+        liveScenario = scen;
+        $("#land-runs").textContent = graph.runs;
+        $("#land-holdout").textContent = val.holdout_runs;
+        $("#land-mae").textContent = `${(val.risk_mae * 100).toFixed(1)} pp`;
+        $("#land-effect-mae").textContent = `${(val.effect_mae * 100).toFixed(1)} pp`;
+        $("#land-corr").textContent = graph.motor_jam_correlation.toFixed(2);
+        renderProofMode("compare");
+      } catch {
+        // Fallback numbers already shown
+      }
+    }
+
+    function renderProofMode(mode) {
+      if (!liveScenario) return;
+      const base = liveScenario.baseline;
+      const rec = liveScenario.recommendation;
+      const recRes = rec ? rec.result : liveScenario.selected;
+      const recCut = rec ? rec.reduction : 3;
+
+      if (mode === "baseline") {
+        $("#land-metric-risk").textContent = `${(base.risk * 100).toFixed(1)}%`;
+        $("#land-metric-risk").className = "coral";
+        $("#land-metric-tp").textContent = `${base.throughput.toFixed(1)}/m`;
+        $("#land-metric-motor").textContent = `${base.motor_current.toFixed(1)} A`;
+      } else if (mode === "bias") {
+        $("#land-metric-risk").textContent = `${(recRes.risk * 100).toFixed(1)}%`;
+        $("#land-metric-risk").className = "cyan";
+        $("#land-metric-tp").textContent = `${recRes.throughput.toFixed(1)}/m`;
+        $("#land-metric-motor").textContent = `${(recRes.motor_current + 2).toFixed(1)} A (+2!)`;
+      } else {
+        $("#land-metric-risk").textContent = `${(recRes.risk * 100).toFixed(1)}%`;
+        $("#land-metric-risk").className = "cyan";
+        $("#land-metric-tp").textContent = `${recRes.throughput.toFixed(1)}/m`;
+        $("#land-metric-motor").textContent = `${recRes.motor_current.toFixed(1)} A`;
+        $("#land-rec-text").innerHTML = `“Slowing the infeed belt by <strong>${recCut}%</strong> drops minute-5 jam risk from ${(base.risk * 100).toFixed(1)}% to ${(recRes.risk * 100).toFixed(1)}% while keeping ${recRes.throughput.toFixed(1)} loaves/min.”`;
+        $("#land-rec-pill").textContent = `Slow belt ${recCut}%`;
+      }
+    }
+
+    document.querySelectorAll(".mini-toggle-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mini-toggle-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderProofMode(btn.dataset.proof);
+      });
+    });
+
+    // Domain switcher
+    const DOMAINS = {
+      packaging: {
+        badge: "Active Prototype",
+        title: "High-Speed Bakery Packaging Line",
+        desc: "When a downstream bagger slows down, bread stacks in the buffer and motor current climbs. Slowing the upstream infeed belt by the smallest feasible percentage stops jams without starving output.",
+        lever: "Infeed Belt Speed",
+        cap: "Bagger Sealing Pace",
+        state: "Loaves in Buffer",
+        symptom: "Motor Current (A)",
+      },
+      cloud: {
+        badge: "SRE & Microservices",
+        title: "API Gateway & Worker Pool Overload",
+        desc: "When downstream database connections slow, request queues surge and pod CPU/p99 spikes. CausalTwin identifies the minimal upstream rate-limit shed instead of chasing noisy CPU alerts.",
+        lever: "Ingress Rate Limit",
+        cap: "DB Worker Throughput",
+        state: "Queued Requests",
+        symptom: "Pod CPU / Latency",
+      },
+      energy: {
+        badge: "Smart Grid & Microgrids",
+        title: "Substation Feeder & Thermal Protection",
+        desc: "During peak demand ramps, transformer winding temperatures spike alongside line frequency drift. CausalTwin finds the gentlest feeder dispatch trim to avert cascading trips.",
+        lever: "Feeder Dispatch Rate",
+        cap: "Transformer Rating",
+        state: "Backlog Load Buffer",
+        symptom: "Winding Temp (°C)",
+      },
+      logistics: {
+        badge: "Fulfillment & Warehouses",
+        title: "Sortation Conveyor & Dock Staging",
+        desc: "When outbound dock doors stall, parcels pile onto sortation spurs and scanner retries spike. CausalTwin paces upstream induction lanes early to keep throughput above SLA.",
+        lever: "Induction Lane Pace",
+        cap: "Dock Door Clearance",
+        state: "Staging Spur Queue",
+        symptom: "Scanner Retry Rate",
+      },
+    };
+
+    document.querySelectorAll(".domain-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".domain-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        const d = DOMAINS[tab.dataset.domain];
+        $("#dom-badge").textContent = d.badge;
+        $("#dom-title").textContent = d.title;
+        $("#dom-desc").textContent = d.desc;
+        $("#dom-lever").textContent = d.lever;
+        $("#dom-cap").textContent = d.cap;
+        $("#dom-state").textContent = d.state;
+        $("#dom-symptom").textContent = d.symptom;
+      });
+    });
+
+    hydrateLiveProof();
+
+    // Make every box on the landing page clickable & answerable via /api/chat
+    const drawer = $("#chat-drawer");
+    const launcher = $("#chat-launcher");
+    const messages = $("#chat-messages");
+
+    function openDrawer() {
+      drawer.hidden = false;
+      launcher.setAttribute("aria-expanded", "true");
+    }
+
+    function addMsg(role, text, extra = {}) {
+      const msg = document.createElement("div");
+      msg.className = `chat-msg ${role}`;
+      const bubble = document.createElement("div");
+      bubble.className = "chat-bubble";
+      bubble.textContent = text;
+      msg.appendChild(bubble);
+      if (extra.badges?.length) {
+        const row = document.createElement("div");
+        row.className = "chat-badges";
+        extra.badges.forEach((b) => {
+          const s = document.createElement("span");
+          s.className = "chat-badge";
+          s.textContent = b;
+          row.appendChild(s);
+        });
+        msg.appendChild(row);
+      }
+      if (extra.followups?.length) {
+        const row = document.createElement("div");
+        row.className = "chat-chips";
+        extra.followups.forEach((f) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chat-chip";
+          btn.dataset.q = f;
+          btn.textContent = f;
+          row.appendChild(btn);
+        });
+        msg.appendChild(row);
+      }
+      messages.appendChild(msg);
+      messages.scrollTop = messages.scrollHeight;
+      return msg;
+    }
+
+    async function askLandingTwin(query, displayLabel = null) {
+      openDrawer();
+      addMsg("user", displayLabel || query);
+      const thinking = addMsg("bot", "Running causal inference…");
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query,
+            context: { batch: 90, queue: 18, speed: 72, capacity: 64, reduction: 3, target: 0.25, floor: 62 },
+          }),
+        }).then((r) => r.json());
+        thinking.remove();
+        addMsg("bot", res.reply, res);
+      } catch (err) {
+        thinking.remove();
+        addMsg("bot", `Could not query CausalTwin: ${err.message}`);
+      }
+    }
+
+    launcher.addEventListener("click", () => {
+      drawer.hidden = !drawer.hidden;
+      launcher.setAttribute("aria-expanded", String(!drawer.hidden));
+    });
+    $("#chat-close").addEventListener("click", () => {
+      drawer.hidden = true;
+      launcher.setAttribute("aria-expanded", "false");
+    });
+    $("#chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = $("#chat-input");
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = "";
+      askLandingTwin(val);
+    });
+    messages.addEventListener("click", (e) => {
+      const chip = e.target.closest(".chat-chip");
+      if (chip?.dataset.q) askLandingTwin(chip.dataset.q);
+    });
+
+    function inferBoxQuery(el) {
+      const txt = (el.textContent || "").toLowerCase();
+      if (txt.includes("motor") || txt.includes("symptom") || txt.includes("false alarm") || txt.includes("trap")) {
+        return "Does motor current cause jams?";
+      }
+      if (txt.includes("mae") || txt.includes("holdout") || txt.includes("unseen") || txt.includes("training") || txt.includes("accuracy")) {
+        return "How accurate is the causal model?";
+      }
+      if (txt.includes("sweep") || txt.includes("compare") || txt.includes("0–20") || txt.includes("counterfactual")) {
+        return "Compare interventions";
+      }
+      if (txt.includes("92") || txt.includes("replay") || txt.includes("copilot")) {
+        return "Explain Run #92";
+      }
+      if (txt.includes("bottleneck") || txt.includes("capacity") || txt.includes("throughput")) {
+        return "Solve all problems";
+      }
+      return "Why is it backing up?";
+    }
+
+    const boxSelectors = ".stat-item, .compare-block, .mini-metric, .feature-card, .pipe-step, .domain-map-box";
+    document.querySelectorAll(boxSelectors).forEach((box) => {
+      box.classList.add("answerable-box");
+      box.setAttribute("tabindex", "0");
+      box.setAttribute("role", "button");
+      const titleEl = box.querySelector("h3, strong, .compare-tag, span");
+      const label = titleEl ? titleEl.textContent.trim() : "Metric";
+      box.title = `Click to ask CausalTwin about ${label}`;
+      const handler = (e) => {
+        if (e.target.closest("a, button, input, select")) return;
+        const q = inferBoxQuery(box);
+        askLandingTwin(q, `Tell me about: ${label}`);
+      };
+      box.addEventListener("click", handler);
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handler(e); }
+      });
+    });
+  </script>
+</body>
+</html>
